@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="pt-br">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CALIBRADOR DE MIRA - KISUKE</title>
+  
+  <!-- Configuração do PWA / Manifest -->
+  <link rel="manifest" href="manifest.json">
+  
+  <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-transform: uppercase;
+            overflow: hidden;
+            position: relative;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.6;
+        }
+
+        /* BOTÃO SUPERIOR ESQUERDO */
+        .btn-theme-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 45px;
+            height: 45px;
+            background-color: #6a0dad; 
+            border: 2px solid #0044ff; 
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(106, 13, 173, 0.7);
+            transition: transform 0.2s ease, background-color 0.2s;
+            z-index: 10;
+        }
+
+        .btn-theme-toggle:hover {
+            transform: scale(1.1);
+            background-color: #7b1fa2;
+        }
+
+        .header-title {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 15px #0044ff;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(0, 10, 30, 0.6); 
+            border: 2px solid #0044ff; 
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(0, 68, 255, 0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        /* ESTADO INICIAL DA TELA PRINCIPAL (OCULTA) */
+        #main-panel {
+            display: none;
+        }
+
+        .main-title {
+            color: #0044ff;
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 900;
+            margin-bottom: 30px;
+            text-shadow: 0 0 15px #0044ff;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        label {
+            font-size: 10px;
+            color: #ccc;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #0044ff;
+            border-radius: 50%;
+            box-shadow: 0 0 12px #0044ff;
+            border: 2px solid #000;
+        }
+
+        /* INPUT DE TEXTO DA KEY */
+        input[type=text] {
+            width: 100%;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            font-weight: bold;
+            border: 1.5px solid #0044ff;
+            border-radius: 10px;
+            font-size: 12px;
+            outline: none;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        
+        input[type=text]:focus {
+            box-shadow: 0 0 10px rgba(0, 68, 255, 0.5);
+        }
+
+        .value-display {
+            color: #0044ff;
+            font-size: 10px;
+            font-weight: 900;
+            text-align: right;
+        }
+
+        select, .custom-select-trigger {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: #fff;
+            border: 1.5px solid #0044ff;
+            border-radius: 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .custom-multiselect { position: relative; width: 100%; }
+        .custom-options {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: #111;
+            border: 1.5px solid #0044ff;
+            border-radius: 0 0 10px 10px;
+            z-index: 100;
+            padding: 10px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 5px;
+            font-size: 10px;
+        }
+
+        .feature-item input { margin-right: 12px; accent-color: #0044ff; }
+
+        .btn-action {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: #0044ff;
+            color: #fff;
+            text-align: center;
+            font-weight: 900;
+            border-radius: 12px;
+            border: none;
+            margin-top: 20px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(0, 68, 255, 0.4);
+            text-transform: uppercase;
+        }
+
+        .btn-action:hover {
+            background: #0033cc;
+        }
+
+        #key-error-msg {
+            color: #ff3333;
+            font-size: 10px;
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* MODAL DE INJEÇÃO */
+        #loading-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.98);
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-box {
+            width: 90%;
+            max-width: 350px;
+            padding: 20px;
+            border: 1px solid #0044ff;
+            background: #000;
+            box-shadow: 0 0 50px rgba(0, 68, 255, 0.5);
+        }
+
+        #console-output {
+            font-family: 'Courier New', Courier, monospace;
+            color: #0f0; 
+            font-size: 10px;
+            height: 150px;
+            overflow-y: hidden;
+            margin-bottom: 15px;
+            text-transform: none;
+            line-height: 1.4;
+        }
+
+        #percentage {
+            font-size: 3rem;
+            font-weight: 900;
+            color: #fff;
+            text-align: center;
+        }
+    </style>
+ </head>
+ <body>
+
+  <button class="btn-theme-toggle" onclick="alert('Funcionalidade Simbolizada')"></button>
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- SCREEN 1: ÁREA DE VALIDAÇÃO DA KEY -->
+  <div class="container" id="login-panel">
+      <div class="main-title">VALIDAÇÃO DE KEY</div>
+      <div class="input-group">
+          <label>INSIRA SUA CHAVE DE ACESSO</label>
+          <input type="text" id="access_key" placeholder="DIGITE A KEY AQUI">
+          <div id="key-error-msg">KEY INCORRETA! TENTE NOVAMENTE.</div>
+      </div>
+      <button class="btn-action" onclick="verifyKey()">VERIFICAR CHAVE</button>
+  </div>
+
+  <!-- SCREEN 2: CONTROLADOR -->
+  <div id="header-text" class="header-title" style="display: none;">CALIBRADOR DE MIRA</div>
+  <div class="container" id="main-panel">
+   <div class="main-title">CALIBRADOR KISUKE</div>
+   <div class="input-group">
+    <label>SENSIBILIDADE MIRA</label> <input type="range" id="sens" min="0" max="10" value="0" oninput="updateVal(this, 'v1')">
+    <div class="value-display" id="v1">VALOR: 0</div>
+   </div>
+   <div class="input-group">
+    <label>PRECISION</label> <input type="range" id="prec" min="0" max="10" value="0" oninput="updateVal(this, 'v2')">
+    <div class="value-display" id="v2">VALOR: 0</div>
+   </div>
+   <div class="input-group">
+    <label>0 DELAY NO TOQUE</label> <input type="range" id="delay" min="0" max="10" value="0" oninput="updateVal(this, 'v3')">
+    <div class="value-display" id="v3">VALOR: 0</div>
+   </div>
+   <div class="input-group">
+    <label>ESTABILIZAR MIRA</label> <input type="range" id="estab" min="0" max="10" value="0" oninput="updateVal(this, 'v4')">
+    <div class="value-display" id="v4">VALOR: 0</div>
+   </div>
+   <div class="input-group">
+    <label>CENTRALIZAR MIRA</label> <select id="aim_lock"> <option value="HEAD">CABEÇA (HS)</option> <option value="CHEST">PEITO</option> <option value="NECK">PESCOÇO</option> </select>
+   </div>
+
+   <div class="input-group">
+    <label>FUNÇÕES ESPECIAIS</label>
+    <div class="custom-multiselect">
+     <div class="custom-select-trigger" onclick="toggleDropdown()">SELECIONAR FUNÇÕES ▼</div>
+     <div class="custom-options" id="optList">
+      <label class="feature-item"><input type="checkbox" class="feat" value="0_DELAY"> 0 DELAY</label> <label class="feature-item"><input type="checkbox" class="feat" value="120_FPS"> 120+ FPS</label> <label class="feature-item"><input type="checkbox" class="feat" value="NO_RECOIL"> DIMINUIR RECUO E SUAVIDADE</label> <label class="feature-item"><input type="checkbox" class="feat" value="INPUT_LAG"> REMOVER INPUT LAG</label> <label class="feature-item"><input type="checkbox" class="feat" value="HZ_UNLOCK"> UNLOCK 120+ HZ</label>
+     </div>
+    </div>
+   </div>
+   <button class="btn-action" onclick="executeInjection()">OTIMIZAR JOGO</button>
+  </div>
+
+  <!-- TELA DE LOADING DA ENGINE -->
+  <div id="loading-screen">
+   <div class="loader-box">
+    <div id="console-output"></div>
+    <div id="percentage">0%</div>
+    <p id="status-label" style="font-size: 10px; text-align: center; color: #0044ff; margin-top: 10px;">INICIALIZANDO KISUKE ENGINE...</p>
+   </div>
+  </div>
+
+  <script>
+        const CORRECT_KEY = "Kisuke-10k-external";
+
+        function verifyKey() {
+            const userKey = document.getElementById("access_key").value.trim();
+            const errorMsg = document.getElementById("key-error-msg");
+            const loginPanel = document.getElementById("login-panel");
+            const mainPanel = document.getElementById("main-panel");
+            const headerText = document.getElementById("header-text");
+
+            if (userKey === CORRECT_KEY) {
+                errorMsg.style.display = "none";
+                loginPanel.style.display = "none"; 
+                mainPanel.style.display = "block"; 
+                headerText.style.display = "block";
+            } else {
+                errorMsg.style.display = "block"; 
+            }
+        }
+
+        function updateVal(el, id) { document.getElementById(id).innerText = "VALOR: " + el.value; }
+        
+        function toggleDropdown() {
+            const opt = document.getElementById("optList");
+            opt.style.display = opt.style.display === "block" ? "none" : "block";
+        }
+
+        function executeInjection() {
+            const screen = document.getElementById('loading-screen');
+            const consoleOut = document.getElementById('console-output');
+            const percText = document.getElementById('percentage');
+            const statusLabel = document.getElementById('status-label');
+            
+            screen.style.display = 'flex';
+            consoleOut.innerHTML = "";
+            
+            let progress = 0;
+            
+            const config = {
+                sens: document.getElementById('sens').value,
+                aim: document.getElementById('aim_lock').value,
+                extras: Array.from(document.querySelectorAll('.feat:checked')).map(el => el.value)
+            };
+
+            const scripts = [
+                "Buscando processo: com.dts.freefireth...",
+                "Processo encontrado [PID: 4829]",
+                "Verificando integridade da assinatura...",
+                "Alocando memória em 0x7ffd5e...",
+                `Setando Sensibilidade: ${config.sens * 10}%`,
+                `Lock-Aim: Target -> ${config.aim}`,
+                "Injetando bypass anti-cheat...",
+                "Limpando cache de input lag...",
+                "Ativando Regedit Mobile..."
+            ];
+
+            config.extras.forEach(f => scripts.push(`Ativando Mod: ${f}... OK`));
+
+            const interval = setInterval(() => {
+                progress += Math.floor(Math.random() * 4) + 1;
+                if (progress > 100) progress = 100;
+                
+                percText.innerText = progress + "%";
+                
+                const hex = "0x" + Math.floor(Math.random()*16777215).toString(16).toUpperCase();
+                const logLine = document.createElement('div');
+                logLine.innerText = `[${hex}] ${scripts[Math.floor(Math.random() * scripts.length)]}`;
+                consoleOut.appendChild(logLine);
+                consoleOut.scrollTop = consoleOut.scrollHeight;
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    statusLabel.innerText = "SUCESSO! ABRINDO FREE FIRE...";
+                    setTimeout(() => {
+                        window.location.href = "freefire:/"; 
+                    }, 1500);
+                }
+            }, 80);
+        }
+
+        // --- SISTEMA DE PARTÍCULAS AZUIS ---
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function init() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 110; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    vy: (Math.random() - 0.5) * 1.2
+                });
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.fillStyle = '#0044ff'; 
+                ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+            });
+
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+                    if (dist < 160) {
+                        ctx.strokeStyle = `rgba(0, 68, 255, ${1 - dist/160})`; 
+                        ctx.lineWidth = 0.7;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', init);
+        init(); draw();
+    </script>
+ </body>
+</html>
